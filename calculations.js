@@ -18,19 +18,23 @@ const calculations = (() => {
     return first === null || second === null ? null : first * second;
   }
 
+  // rows: [{ yen, spins }]。yen=その行で使った金額（円）、spins=その金額で回った回数。
   function turnover(rows, border) {
-    const spins = rows.filter(value => Number.isSafeInteger(value) && value >= 0);
-    const sum = values => values.reduce((total, value) => total + value, 0);
-    const totalSpins = sum(spins);
-    const last = spins.slice(-3);
-    const average = spins.length ? totalSpins / spins.length : null;
+    const valid = rows.filter(row => row && Number.isFinite(row.yen) && row.yen > 0
+      && Number.isSafeInteger(row.spins) && row.spins >= 0);
+    const sum = (values, key) => values.reduce((total, row) => total + row[key], 0);
+    const investment = sum(valid, 'yen');
+    const totalSpins = sum(valid, 'spins');
+    const last = valid.slice(-3);
+    const lastYen = sum(last, 'yen');
+    const average = investment > 0 ? totalSpins / (investment / 1000) : null;
     const hasBorder = average !== null && Number.isFinite(border) && border > 0;
     const difference = hasBorder ? average - border : null;
     return {
-      investment: spins.length * 1000,
+      investment,
       totalSpins,
       average,
-      recent: last.length ? sum(last) / last.length : null,
+      recent: lastYen > 0 ? sum(last, 'spins') / (lastYen / 1000) : null,
       difference,
       expected: hasBorder ? 1000 * (average / border - 1) : null,
       stop: hasBorder && average <= border - 2,

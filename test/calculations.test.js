@@ -18,8 +18,10 @@ test('境界値と無効入力', () => {
   assert.equal(streak(75, 0), null);
   assert.equal(streak(null, 2), null);
 });
-test('回転率、直近3千円、期待値と警告の境界', () => {
-  const result = turnover([20, 0, 20, 20, null], 17);
+const r = (yen, spins) => ({ yen, spins });
+
+test('回転率、直近3行、期待値と警告の境界（千円ずつ）', () => {
+  const result = turnover([r(1000, 20), r(1000, 0), r(1000, 20), r(1000, 20), r(1000, null)], 17);
   assert.equal(result.investment, 4000);
   assert.equal(result.totalSpins, 60);
   assert.equal(result.average, 15);
@@ -27,7 +29,15 @@ test('回転率、直近3千円、期待値と警告の境界', () => {
   assert.equal(result.difference, -2);
   close(result.expected, 1000 * (15 / 17 - 1));
   assert.equal(result.stop, true);
-  assert.equal(turnover([16], 17).stop, false);
-  assert.equal(turnover([16], null).expected, null);
+  assert.equal(turnover([r(1000, 16)], 17).stop, false);
+  assert.equal(turnover([r(1000, 16)], null).expected, null);
   assert.equal(turnover([], 17).average, null);
+});
+
+test('金額をまとめて入力（3000円で30回など）', () => {
+  const result = turnover([r(3000, 30), r(500, 9)], 17);
+  assert.equal(result.investment, 3500);
+  assert.equal(result.totalSpins, 39);
+  close(result.average, 39 / 3.5);
+  assert.equal(turnover([r(0, 10)], 17).average, null);
 });

@@ -35,16 +35,33 @@
         <h2 id="turnover-title">回転率</h2>
         <dl class="metrics">
           <div class="primary"><dt>平均回転率</dt><dd id="average">—</dd></div>
-          <div><dt>直近3千円の平均</dt><dd id="recent">—</dd></div>
+          <div><dt>直近3行の平均</dt><dd id="recent">—</dd></div>
           <div><dt>総投資</dt><dd id="investment">0 円</dd></div>
           <div><dt>総回転</dt><dd id="total-spins">0 回</dd></div>
           <div><dt>ボーダー差</dt><dd id="difference">—</dd></div>
           <div><dt>期待値の目安</dt><dd id="expected">—</dd></div>
         </dl>
-        <p class="note">期待値は等価交換前提（円/千円）。入力済みの行を集計します。</p>
+        <p class="note">期待値は等価交換前提（円/千円）。入力済みの行を集計します。金額は行ごとに変えられます（例 3000円で30回）。</p>
         <p id="stop" class="stop" role="status" hidden>やめどき目安 · 平均がボーダーより2回以上少ない</p>
         <div id="rows" class="rows"></div>
         <button id="add" type="button" class="add">＋ 次の千円</button>
+        <details class="meter">
+          <summary>台の回転数から入れる</summary>
+          <div class="settings">
+            <label class="field">スタート時の回転数
+              <input id="meter-start" type="number" inputmode="numeric" min="0" step="1" placeholder="例 120">
+            </label>
+            <label class="field">今の回転数
+              <input id="meter-now" type="number" inputmode="numeric" min="0" step="1" placeholder="例 180">
+            </label>
+            <label class="field">この間に使った金額 (円)
+              <input id="meter-yen" type="number" inputmode="numeric" min="1" step="500" placeholder="例 3000">
+            </label>
+          </div>
+          <p id="meter-preview" class="note">—</p>
+          <button id="meter-add" type="button" class="add">この区間を1行として追加</button>
+          <p class="note">追加すると「今の回転数」が次のスタートになります。大当たりで台の表示が0に戻ったら、スタートを直してください。</p>
+        </details>
       </section>
       <section aria-labelledby="drought-title">
         <h2 id="drought-title">ハマり</h2>

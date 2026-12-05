@@ -10,7 +10,7 @@ const editable = ['denominator', 'border', 'rate', 'spins', 'count'];
 const targets = [5, 10, 15];
 const sessions = machines.map(machine => ({
   values: { denominator: machine.denominator, border: machine.border, rate: machine.rate, spins: null, count: null },
-  rows: [null],
+  rows: [{ yen: 1000, spins: null }],
   maximum: null,
 }));
 let session = sessions[0];
@@ -62,25 +62,36 @@ function render() {
   }
 }
 
-function appendRow(value, index) {
-  const label = document.createElement('label');
-  label.className = 'entry';
-  label.textContent = `${index + 1} 千円目`;
-  const field = document.createElement('input');
-  field.type = 'number';
-  field.inputMode = 'numeric';
-  field.min = '0';
-  field.max = String(Number.MAX_SAFE_INTEGER);
-  field.step = '1';
-  field.placeholder = '回転数';
-  field.value = value ?? '';
-  field.addEventListener('input', () => {
-    session.rows[index] = fieldNumber(field);
-    render();
-  });
-  label.append(field);
-  rows.append(label);
-  return field;
+function appendRow(row, index) {
+  const entry = document.createElement('div');
+  entry.className = 'entry';
+  const number = document.createElement('span');
+  number.textContent = `${index + 1}行目`;
+  const yen = document.createElement('input');
+  yen.type = 'number';
+  yen.inputMode = 'numeric';
+  yen.min = '1';
+  yen.step = '500';
+  yen.setAttribute('aria-label', `${index + 1}行目の金額（円）`);
+  yen.value = row.yen ?? '';
+  const spins = document.createElement('input');
+  spins.type = 'number';
+  spins.inputMode = 'numeric';
+  spins.min = '0';
+  spins.max = String(Number.MAX_SAFE_INTEGER);
+  spins.step = '1';
+  spins.placeholder = '回転数';
+  spins.setAttribute('aria-label', `${index + 1}行目の回転数`);
+  spins.value = row.spins ?? '';
+  yen.addEventListener('input', () => { session.rows[index].yen = fieldNumber(yen); render(); });
+  spins.addEventListener('input', () => { session.rows[index].spins = fieldNumber(spins); render(); });
+  const yenUnit = document.createElement('span');
+  yenUnit.textContent = '円で';
+  const spinUnit = document.createElement('span');
+  spinUnit.textContent = '回';
+  entry.append(number, yen, yenUnit, spins, spinUnit);
+  rows.append(entry);
+  return spins;
 }
 
 function loadMachine() {
@@ -120,8 +131,9 @@ byId('spins').addEventListener('change', () => {
 });
 select.addEventListener('change', loadMachine);
 byId('add').addEventListener('click', () => {
-  const index = session.rows.push(null) - 1;
-  const field = appendRow(null, index);
+  const row = { yen: 1000, spins: null };
+  const index = session.rows.push(row) - 1;
+  const field = appendRow(row, index);
   field.focus({ preventScroll: true });
   rows.scrollTop = rows.scrollHeight;
 });
@@ -154,4 +166,44 @@ byId('finish').addEventListener('click', async () => {
   }
 });
 
+function meterValues() {
+  const start = fieldNumber(byId('meter-start'));
+  const now = fieldNumber(byId('meter-now'));
+  const yen = fieldNumber(byId('meter-yen'));
+  const ok = start !== null && now !== null && yen !== null && yen > 0 && now >= start;
+  return { start, now, yen, ok };
+}
+
+function renderMeter() {
+  const { start, now, yen, ok } = meterValues();
+  const preview = byId('meter-preview');
+  if (ok) {
+    const spins = now - start;
+    preview.textContent = `${spins}回 ÷ ${yen.toLocaleString('ja-JP')}円 → 千円あたり ${(spins / (yen / 1000)).toLocaleString('ja-JP', { maximumFractionDigits: 2 })} 回`;
+  } else if (start !== null && now !== null && now < start) {
+    preview.textContent = '今の回転数がスタートより小さいです（大当たりで0に戻った？）';
+  } else {
+    preview.textContent = '—';
+  }
+  byId('meter-add').disabled = !ok;
+}
+
+for (const id of ['meter-start', 'meter-now', 'meter-yen']) byId(id).addEventListener('input', renderMeter);
+byId('meter-add').addEventListener('click', () => {
+  const { start, now, yen, ok } = meterValues();
+  if (!ok) return;
+  const blank = session.rows.length === 1 && session.rows[0].spins === null;
+  const row = { yen, spins: now - start };
+  if (blank) session.rows[0] = row; else session.rows.push(row);
+  rows.replaceChildren();
+  session.rows.forEach(appendRow);
+  rows.scrollTop = rows.scrollHeight;
+  byId('meter-start').value = now;
+  byId('meter-now').value = '';
+  byId('meter-yen').value = '';
+  renderMeter();
+  render();
+});
+
 loadMachine();
+renderMeter();

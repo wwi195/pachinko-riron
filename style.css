@@ -52,7 +52,11 @@ dt, .reading span { color: var(--muted); font-size: .76rem; }
 .note { margin-top: 7px; color: var(--muted); font-size: .73rem; }
 .stop { margin-top: 9px; padding: 7px 9px; border-left: 3px solid var(--danger); color: var(--danger); background: #352423; font-size: .8rem; }
 .rows { display: grid; gap: 7px; max-height: 208px; overflow: auto; margin: 10px 0 8px; padding: 3px; }
-.entry { display: grid; grid-template-columns: 1fr 1fr; align-items: center; color: var(--muted); font-size: .85rem; }
+.entry { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto minmax(0, 1fr) auto; gap: 6px; align-items: center; color: var(--muted); font-size: .85rem; }
+.entry input { min-width: 0; }
+.meter { margin-top: 12px; }
+.meter summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
+.add:disabled { opacity: .45; }
 button { background: #32343c; cursor: pointer; font-weight: 700; min-height: 50px; }
 .add { background: var(--accent); border-color: var(--accent); color: #241c13; }
 .reading { display: grid; align-content: center; padding-left: 12px; }
@@ -73,3 +77,4 @@ footer {
   color: var(--muted);
   font-size: .69rem;
 }
+.meter .settings { align-items: end; }
