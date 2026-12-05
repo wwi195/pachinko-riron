@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17181b">
+  <title>実戦の理論値</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="machines.js"></script>
+  <script defer src="calculations.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="page">
+    <main>
+      <header><h1>実戦の理論値</h1></header>
+      <section aria-label="機種設定">
+        <label class="field">機種
+          <select id="machine"></select>
+        </label>
+        <div class="settings">
+          <label class="field">大当たり 1/X
+            <input id="denominator" type="number" inputmode="decimal" min="1" step="any" placeholder="手入力">
+          </label>
+          <label class="field">等価ボーダー
+            <input id="border" type="number" inputmode="decimal" step="any" placeholder="手入力">
+          </label>
+          <label class="field">継続率 (%)
+            <input id="rate" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="手入力">
+          </label>
+        </div>
+        <p class="note">大当たりは通常時（チャージ除く）。ボーダーは回/千円。機種値は上書きできます。</p>
+      </section>
+      <section aria-labelledby="turnover-title">
+        <h2 id="turnover-title">回転率</h2>
+        <dl class="metrics">
+          <div class="primary"><dt>平均回転率</dt><dd id="average">—</dd></div>
+          <div><dt>直近3千円の平均</dt><dd id="recent">—</dd></div>
+          <div><dt>総投資</dt><dd id="investment">0 円</dd></div>
+          <div><dt>総回転</dt><dd id="total-spins">0 回</dd></div>
+          <div><dt>ボーダー差</dt><dd id="difference">—</dd></div>
+          <div><dt>期待値の目安</dt><dd id="expected">—</dd></div>
+        </dl>
+        <p class="note">期待値は等価交換前提（円/千円）。入力済みの行を集計します。</p>
+        <p id="stop" class="stop" role="status" hidden>やめどき目安 · 平均がボーダーより2回以上少ない</p>
+        <div id="rows" class="rows"></div>
+        <button id="add" type="button" class="add">＋ 次の千円</button>
+      </section>
+      <section aria-labelledby="drought-title">
+        <h2 id="drought-title">ハマり</h2>
+        <div class="paired">
+          <label class="field">今のハマり (回)
+            <input id="spins" type="number" inputmode="numeric" min="0" step="1" placeholder="回転数">
+          </label>
+          <div class="reading"><span>最大ハマり</span><strong id="max-spins">—</strong></div>
+        </div>
+        <dl class="result"><dt>ここまで当たらない確率</dt><dd id="drought">—</dd></dl>
+      </section>
+      <section aria-labelledby="streak-title">
+        <h2 id="streak-title">連チャン</h2>
+        <label class="field">直前の連チャン数
+          <input id="count" type="number" inputmode="numeric" min="1" step="1" placeholder="連チャン数">
+        </label>
+        <dl class="result"><dt id="streak-label">直前と同じ連数以上</dt><dd id="streak">—</dd></dl>
+        <table>
+          <caption>次の連チャンと、2回続けて起きる確率</caption>
+          <thead><tr><th scope="col">連数</th><th scope="col">次の1回</th><th scope="col">直前と次の両方</th></tr></thead>
+          <tbody id="probabilities"></tbody>
+        </table>
+      </section>
+      <section aria-label="終了">
+        <button id="finish" type="button">終了して記録をコピー</button>
+        <p id="copy-status" role="status" class="note" hidden></p>
+        <textarea id="summary" aria-label="実戦記録" rows="6" readonly hidden></textarea>
+      </section>
+    </main>
+    <footer>過去の連チャン・ハマりは、次の当たりや継続率に影響しません。確率は珍しさの目安で、次を予想するものではありません。ギャンブルをすすめるものではありません。</footer>
+  </div>
+</body>
+</html>
