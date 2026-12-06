@@ -41,7 +41,7 @@
           <div><dt>ボーダー差</dt><dd id="difference">—</dd></div>
           <div><dt>期待値の目安</dt><dd id="expected">—</dd></div>
         </dl>
-        <p class="note">期待値は等価交換前提（円/千円）。入力済みの行を集計します。金額は行ごとに変えられます（例 3000円で30回）。</p>
+        <p class="note">期待値は等価交換前提（円/千円）。入力済みの行を集計します。金額は＋/−で500円ずつ変えられます（例 3000円で30回）。</p>
         <p id="stop" class="stop" role="status" hidden>やめどき目安 · 平均がボーダーより2回以上少ない</p>
         <div id="rows" class="rows"></div>
         <button id="add" type="button" class="add">＋ 次の千円</button>
@@ -55,7 +55,7 @@
               <input id="meter-now" type="number" inputmode="numeric" min="0" step="1" placeholder="例 180">
             </label>
             <label class="field">この間に使った金額 (円)
-              <input id="meter-yen" type="number" inputmode="numeric" min="1" step="500" placeholder="例 3000">
+              <input id="meter-yen" type="number" min="500" step="500" value="1000">
             </label>
           </div>
           <p id="meter-preview" class="note">—</p>

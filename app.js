@@ -19,6 +19,30 @@ function fieldNumber(field) {
   return field.validity.valid && Number.isFinite(field.valueAsNumber) ? field.valueAsNumber : null;
 }
 
+const STEP = 500;
+// 金額は打ち込まず、＋/−で500円ずつ動かす（スマホで片手入力しやすく）。
+function stepper(input, onChange) {
+  input.readOnly = true;
+  input.tabIndex = -1;
+  const box = document.createElement('div');
+  box.className = 'stepper';
+  const make = (label, delta, name) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.setAttribute('aria-label', name);
+    button.addEventListener('click', () => {
+      const current = fieldNumber(input) ?? 0;
+      input.value = Math.max(STEP, current + delta);
+      onChange();
+    });
+    return button;
+  };
+  input.replaceWith(box);
+  box.append(make('−', -STEP, '500円減らす'), input, make('＋', STEP, '500円増やす'));
+  return box;
+}
+
 function amount(value, unit, digits = 0, signed = false) {
   if (value === null) return '—';
   const formatted = value.toLocaleString('ja-JP', {
@@ -70,7 +94,7 @@ function appendRow(row, index) {
   const yen = document.createElement('input');
   yen.type = 'number';
   yen.inputMode = 'numeric';
-  yen.min = '1';
+  yen.min = '500';
   yen.step = '500';
   yen.setAttribute('aria-label', `${index + 1}行目の金額（円）`);
   yen.value = row.yen ?? '';
@@ -83,13 +107,15 @@ function appendRow(row, index) {
   spins.placeholder = '回転数';
   spins.setAttribute('aria-label', `${index + 1}行目の回転数`);
   spins.value = row.spins ?? '';
-  yen.addEventListener('input', () => { session.rows[index].yen = fieldNumber(yen); render(); });
+  const yenBox = document.createElement('div');
+  yenBox.append(yen);
+  stepper(yen, () => { session.rows[index].yen = fieldNumber(yen); render(); });
   spins.addEventListener('input', () => { session.rows[index].spins = fieldNumber(spins); render(); });
   const yenUnit = document.createElement('span');
   yenUnit.textContent = '円で';
   const spinUnit = document.createElement('span');
   spinUnit.textContent = '回';
-  entry.append(number, yen, yenUnit, spins, spinUnit);
+  entry.append(number, yenBox.firstChild, yenUnit, spins, spinUnit);
   rows.append(entry);
   return spins;
 }
@@ -188,7 +214,8 @@ function renderMeter() {
   byId('meter-add').disabled = !ok;
 }
 
-for (const id of ['meter-start', 'meter-now', 'meter-yen']) byId(id).addEventListener('input', renderMeter);
+for (const id of ['meter-start', 'meter-now']) byId(id).addEventListener('input', renderMeter);
+stepper(byId('meter-yen'), renderMeter);
 byId('meter-add').addEventListener('click', () => {
   const { start, now, yen, ok } = meterValues();
   if (!ok) return;
@@ -200,7 +227,7 @@ byId('meter-add').addEventListener('click', () => {
   rows.scrollTop = rows.scrollHeight;
   byId('meter-start').value = now;
   byId('meter-now').value = '';
-  byId('meter-yen').value = '';
+  byId('meter-yen').value = 1000;
   renderMeter();
   render();
 });
