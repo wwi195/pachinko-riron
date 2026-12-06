@@ -232,5 +232,11 @@ byId('meter-add').addEventListener('click', () => {
   render();
 });
 
+// 2つの入れ方は片方だけ開く（開くともう片方は閉じる）。両方閉じることもできる。
+const modes = document.querySelectorAll('details.mode');
+for (const mode of modes) mode.addEventListener('toggle', () => {
+  if (mode.open) for (const other of modes) if (other !== mode) other.open = false;
+});
+
 loadMachine();
 renderMeter();

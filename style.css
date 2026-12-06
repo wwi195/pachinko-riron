@@ -83,3 +83,5 @@ footer {
 .stepper input { text-align: center; padding: 8px 2px; }
 .entry { grid-template-columns: 2.6em minmax(0, 1.5fr) auto minmax(0, 1fr) auto; }
 .meter .settings .field:last-child { grid-column: 1 / -1; }
+.mode summary { border: 1px solid var(--line); border-radius: 6px; padding: 12px; background: #24262d; list-style-position: inside; }
+.mode[open] summary { border-color: var(--accent); color: var(--accent); margin-bottom: 10px; }

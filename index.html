@@ -43,9 +43,12 @@
         </dl>
         <p class="note">期待値は等価交換前提（円/千円）。入力済みの行を集計します。金額は＋/−で500円ずつ変えられます（例 3000円で30回）。</p>
         <p id="stop" class="stop" role="status" hidden>やめどき目安 · 平均がボーダーより2回以上少ない</p>
-        <div id="rows" class="rows"></div>
-        <button id="add" type="button" class="add">＋ 次の千円</button>
-        <details class="meter">
+        <details class="meter mode" open>
+          <summary>金額ごとに入れる</summary>
+          <div id="rows" class="rows"></div>
+          <button id="add" type="button" class="add">＋ 次の千円</button>
+        </details>
+        <details class="meter mode">
           <summary>台の回転数から入れる</summary>
           <div class="settings">
             <label class="field">スタート時の回転数
