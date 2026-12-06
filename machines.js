@@ -10,6 +10,12 @@ const machines = (() => {
   const stPercent = (hit, spins) => Number((100 * (1 - (1 - hit) ** spins)).toFixed(2));
   return [
     { name: 'その他（手入力）', denominator: null, borders: {}, rate: null },
+    // machines/ghoul.js: P_ZUGAR、P_RUSH と RUSH_ST_COUNT。
+    { name: 'e東京喰種W', denominator: 399.9, borders: { '4.3': 15.5, '4.0': 16.7, '3.5': 17.5, '3.3': 18.1, '1.0': 13.4 }, rate: stPercent(1 / 95.3, 130) },
+    // machines/ghouldeka.js: P_ZUGAR、P_RUSH と RUSH_BLOCK_SIZE（上乗せの抽選は別）。
+    { name: 'e東京喰種MW(超デカ超一撃ver.)', denominator: 999.9, borders: { '4.3': 27.9, '4.0': 30.1, '3.5': 31.8, '3.3': 32.8, '1.0': 24.1 }, rate: stPercent(1 / 7.7, 5) },
+    // machines/garo.js: 図柄揃いは P_HW + P_SW。魔戒CHANCEの継続境界は P_LT_VICTORY。
+    { name: '牙狼12', denominator: 874.8 / 2, borders: { '4.3': 16.0, '4.0': 17.2, '3.5': 18.1, '3.3': 18.7 }, rate: 76 },
     // machines/bancho99.js: P_TOTAL、頂RUSHの P_TOTAL × ST_INIT（144回の対決抽選）。
     { name: '△押忍!番長 漢の頂99ver.', denominator: 99.9, borders: { '4.0': 16.8 }, rate: stPercent(1 / 99.9, 144) },
     // machines/boukyousei.js: P_ZUGAR = 0.96 / 399.8。RUSH_ST_COUNT + RUSH_RESERVE_COUNT = 14。
@@ -20,12 +26,6 @@ const machines = (() => {
         const q = 1 - (1 - 1 / 10.7) ** 14;
         return Number((100 * q * 0.8 / (1 - q * 0.2)).toFixed(2));
       })() },
-    // machines/garo.js: 図柄揃いは P_HW + P_SW。魔戒CHANCEの継続境界は P_LT_VICTORY。
-    { name: '牙狼12', denominator: 874.8 / 2, borders: { '4.3': 16.0, '4.0': 17.2, '3.5': 18.1, '3.3': 18.7 }, rate: 76 },
-    // machines/ghoul.js: P_ZUGAR、P_RUSH と RUSH_ST_COUNT。
-    { name: 'e東京喰種W', denominator: 399.9, borders: { '4.3': 15.5, '4.0': 16.7, '3.5': 17.5, '3.3': 18.1, '1.0': 13.4 }, rate: stPercent(1 / 95.3, 130) },
-    // machines/ghouldeka.js: P_ZUGAR、P_RUSH と RUSH_BLOCK_SIZE（上乗せの抽選は別）。
-    { name: 'e東京喰種MW(超デカ超一撃ver.)', denominator: 999.9, borders: { '4.3': 27.9, '4.0': 30.1, '3.5': 31.8, '3.3': 32.8, '1.0': 24.1 }, rate: stPercent(1 / 7.7, 5) },
     // machines/gundamseed.js: P_ZUGAR、両tier共通の P_RUSH_CHANCE と RUSH_ST_COUNT。
     { name: '△eフィーバーガンダムSEEDクライマックス', denominator: 399.9, borders: { '4.0': 16.6 }, rate: stPercent(1 / 95.6, 130) },
     // machines/kinniku.js: P_HIT。複数ストックと0個時の再セットを含むため単一の連チャン率は空欄。
