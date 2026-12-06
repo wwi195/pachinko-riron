@@ -94,3 +94,8 @@ footer {
 .tabs button.missing:not([aria-pressed=true]) { opacity: .5; }
 .reset { margin-top: 14px; min-height: 44px; background: transparent; color: var(--muted); font-weight: 600; }
 .reset.armed { background: #5a2a2a; border-color: #c25b5b; color: #ffd9d9; }
+.help { margin-top: 6px; }
+.help summary { cursor: pointer; color: var(--muted); font-size: .75rem; padding: 4px 0; list-style: none; }
+.help summary::-webkit-details-marker { display: none; }
+.help[open] summary { color: var(--text); }
+.help .note { margin-top: 2px; }

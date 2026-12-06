@@ -32,7 +32,7 @@
         <div class="field">換金率
           <div id="exchange" class="tabs" role="group" aria-label="換金率"></div>
         </div>
-        <p class="note">大当たりは通常時（チャージ除く）。ボーダーは回/千円で、換金率を選ぶと切り替わります。値が無い換金率は空欄なので手入力。機種名の △ はボーダー未確認（等価のみ）。</p>
+        <details class="help"><summary>ⓘ 説明</summary><p class="note">大当たりは通常時（チャージ除く）。ボーダーは回/千円で、換金率を選ぶと切り替わります。値が無い換金率は空欄なので手入力。機種名の △ はボーダー未確認（等価のみ）。</p></details>
       </section>
       <section aria-labelledby="turnover-title">
         <h2 id="turnover-title">回転率</h2>
@@ -44,7 +44,7 @@
           <div><dt>ボーダー差</dt><dd id="difference">—</dd></div>
           <div><dt>期待値の目安</dt><dd id="expected">—</dd></div>
         </dl>
-        <p class="note">期待値は選んだ換金率のボーダー基準の目安（円/千円）。入力済みの行を集計します。金額は＋/−で500円ずつ、または数字を直接入力（例 3000円で30回）。</p>
+        <details class="help"><summary>ⓘ 説明</summary><p class="note">期待値は選んだ換金率のボーダー基準の目安（円/千円）。入力済みの行を集計します。金額は＋/−で500円ずつ、または数字を直接入力（例 3000円で30回）。</p></details>
         <p id="stop" class="stop" role="status" hidden>やめどき目安 · 平均がボーダーより2回以上少ない</p>
         <details class="meter mode" open>
           <summary>金額ごとに入れる</summary>
@@ -66,7 +66,7 @@
           </div>
           <p id="meter-preview" class="note">—</p>
           <button id="meter-add" type="button" class="add">この区間を1行として追加</button>
-          <p class="note">追加すると「今の回転数」が次のスタートになります。大当たりで台の表示が0に戻ったら、スタートを直してください。</p>
+          <details class="help"><summary>ⓘ 説明</summary><p class="note">追加すると「今の回転数」が次のスタートになります。大当たりで台の表示が0に戻ったら、スタートを直してください。</p></details>
         </details>
         <button id="reset" type="button" class="reset">金額と回転数をリセット</button>
       </section>
