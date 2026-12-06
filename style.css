@@ -92,3 +92,5 @@ footer {
 .tabs button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #241c13; }
 .tabs button[aria-pressed=true] small { color: #3d3024; }
 .tabs button.missing:not([aria-pressed=true]) { opacity: .5; }
+.reset { margin-top: 14px; min-height: 44px; background: transparent; color: var(--muted); font-weight: 600; }
+.reset.armed { background: #5a2a2a; border-color: #c25b5b; color: #ffd9d9; }

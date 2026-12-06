@@ -280,5 +280,34 @@ for (const mode of modes) mode.addEventListener('toggle', () => {
   if (mode.open) for (const other of modes) if (other !== mode) other.open = false;
 });
 
+// 誤タップで消さないよう、3秒以内にもう一度押したときだけ消す。
+const reset = byId('reset');
+let resetTimer = null;
+reset.addEventListener('click', () => {
+  if (!resetTimer) {
+    reset.textContent = 'もう一度押すとリセット';
+    reset.classList.add('armed');
+    resetTimer = setTimeout(() => {
+      resetTimer = null;
+      reset.textContent = '金額と回転数をリセット';
+      reset.classList.remove('armed');
+    }, 3000);
+    return;
+  }
+  clearTimeout(resetTimer);
+  resetTimer = null;
+  session.rows = [{ yen: 1000, spins: null }];
+  rows.replaceChildren();
+  session.rows.forEach(appendRow);
+  byId('meter-start').value = '';
+  byId('meter-now').value = '';
+  byId('meter-yen').value = 1000;
+  renderMeter();
+  render();
+  reset.textContent = 'リセットしました';
+  reset.classList.remove('armed');
+  setTimeout(() => { if (!resetTimer) reset.textContent = '金額と回転数をリセット'; }, 1500);
+});
+
 loadMachine();
 renderMeter();
