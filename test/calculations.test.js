@@ -41,3 +41,17 @@ test('金額をまとめて入力（3000円で30回など）', () => {
   close(result.average, 39 / 3.5);
   assert.equal(turnover([r(0, 10)], 17).average, null);
 });
+
+test('連チャン履歴（10回中、継続率75%）', () => {
+  const { chainHistory } = require('../calculations.js');
+  const high = chainHistory(75, 10, 9);
+  close(high.expected, 7.5);
+  assert.equal(high.atLeast, true);
+  close(high.tail, 10 * 0.75 ** 9 * 0.25 + 0.75 ** 10);
+  const low = chainHistory(75, 10, 2);
+  assert.equal(low.atLeast, false);
+  close(low.tail, 0.25 ** 10 + 10 * 0.75 * 0.25 ** 9 + 45 * 0.75 ** 2 * 0.25 ** 8);
+  assert.equal(chainHistory(75, 10, null).tail, null);
+  assert.equal(chainHistory(75, 10, 11).tail, null);
+  assert.equal(chainHistory(null, 10, 5), null);
+});

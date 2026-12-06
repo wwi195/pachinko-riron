@@ -18,6 +18,26 @@ const calculations = (() => {
     return first === null || second === null ? null : first * second;
   }
 
+  // 過去 hits 回の大当たりのうち連チャンが chains 回。各当たりが継続率 rate% で連チャンになるとみなす（二項分布の目安）。
+  // 平均以上なら「chains 回以上」、平均未満なら「chains 回以下」になる確率を返す。
+  function chainHistory(rate, hits, chains) {
+    if (!Number.isFinite(rate) || rate < 0 || rate > 100 || !Number.isSafeInteger(hits) || hits < 1) return null;
+    const p = rate / 100;
+    const expected = hits * p;
+    if (!Number.isSafeInteger(chains) || chains < 0 || chains > hits) return { expected, tail: null, atLeast: null };
+    const logChoose = (n, k) => { let total = 0; for (let i = 1; i <= k; i++) total += Math.log(n - k + i) - Math.log(i); return total; };
+    const pmf = k => {
+      if (p === 0) return k === 0 ? 1 : 0;
+      if (p === 1) return k === hits ? 1 : 0;
+      return Math.exp(logChoose(hits, k) + k * Math.log(p) + (hits - k) * Math.log1p(-p));
+    };
+    const atLeast = chains >= expected;
+    let tail = 0;
+    if (atLeast) for (let k = chains; k <= hits; k++) tail += pmf(k);
+    else for (let k = 0; k <= chains; k++) tail += pmf(k);
+    return { expected, tail: Math.min(tail, 1), atLeast };
+  }
+
   // rows: [{ yen, spins }]。yen=その行で使った金額（円）、spins=その金額で回った回数。
   function turnover(rows, border) {
     const valid = rows.filter(row => row && Number.isFinite(row.yen) && row.yen > 0
@@ -41,7 +61,7 @@ const calculations = (() => {
     };
   }
 
-  return { drought, streak, consecutive, turnover };
+  return { drought, streak, consecutive, chainHistory, turnover };
 })();
 
 if (typeof module !== 'undefined') module.exports = calculations;

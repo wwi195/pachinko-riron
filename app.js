@@ -1,13 +1,14 @@
 'use strict';
 
-const { drought, streak, consecutive, turnover } = calculations;
+const { drought, streak, chainHistory, turnover } = calculations;
 const byId = id => document.getElementById(id);
 const select = byId('machine');
 const rows = byId('rows');
 const summary = byId('summary');
 const copyStatus = byId('copy-status');
-const editable = ['denominator', 'border', 'rate', 'spins', 'count'];
-const targets = [5, 10, 15];
+const editable = ['denominator', 'border', 'rate', 'spins', 'hits', 'chains'];
+// 連チャンが m 回続く＝(m+1)連。
+const targets = [3, 5, 10, 15];
 const exchanges = [
   { key: '4.3', label: '4.3円', sub: '23個' },
   { key: '4.0', label: '等価', sub: '25個' },
@@ -18,7 +19,7 @@ const exchanges = [
 const sessions = machines.map(machine => ({
   machine,
   exchange: '4.0',
-  values: { denominator: machine.denominator, border: machine.borders['4.0'] ?? null, rate: machine.rate, spins: null, count: null },
+  values: { denominator: machine.denominator, border: machine.borders['4.0'] ?? null, rate: machine.rate, spins: null, hits: null, chains: null, lastHit: '' },
   rows: [{ yen: 1000, spins: null }],
   maximum: null,
 }));
@@ -76,7 +77,7 @@ function probability(value, unit) {
 }
 
 function render() {
-  const { denominator, border, rate, spins, count } = session.values;
+  const { denominator, border, rate, spins, hits, chains, lastHit } = session.values;
   const totals = turnover(session.rows, border);
   byId('investment').textContent = amount(totals.investment, '円');
   byId('total-spins').textContent = amount(totals.totalSpins, '回');
@@ -95,14 +96,26 @@ function render() {
   byId('stop').hidden = !totals.stop;
   byId('max-spins').textContent = amount(session.maximum, '回');
   byId('drought').textContent = probability(drought(denominator, spins), '人');
-  byId('streak-label').textContent = count >= 1 ? `${count}連以上が起きる確率` : '直前と同じ連数以上';
-  byId('streak').textContent = probability(streak(rate, count), '回');
-
-  for (const target of targets) {
-    const [, next, both] = byId(`target-${target}`).cells;
-    next.textContent = probability(streak(rate, target), '回');
-    both.textContent = probability(consecutive(rate, count, target), '回');
+  const history = chainHistory(rate, hits, chains);
+  byId('chain-expected').textContent = history
+    ? `${hits}回中 平均 ${history.expected.toLocaleString('ja-JP', { maximumFractionDigits: 1 })} 回くらい`
+    : '—';
+  byId('chain-label').textContent = history?.atLeast === null || !history
+    ? 'この連チャン数になる確率'
+    : `${hits}回中 連チャン${chains}回${history.atLeast ? '以上' : '以下'}になる確率`;
+  byId('chain-prob').textContent = probability(history?.tail ?? null, '回');
+  const lastNote = byId('last-note');
+  lastNote.hidden = !lastHit || !Number.isFinite(rate);
+  if (!lastNote.hidden) {
+    const percent = rate.toLocaleString('ja-JP', { maximumFractionDigits: 1 });
+    lastNote.textContent = lastHit === 'chain'
+      ? `直近は連チャン。次も連チャンする確率は継続率どおり ${percent}%（ここまでの連チャンには左右されません）。`
+      : `直近は単発。次の大当たりから連チャンする確率も継続率どおり ${percent}%（単発が続いても上がりません）。`;
   }
+  for (const target of targets) {
+    byId(`target-${target}`).cells[1].textContent = probability(streak(rate, target + 1), '回');
+  }
+  for (const button of byId('last-hit').children) button.setAttribute('aria-pressed', String(button.dataset.value === lastHit));
 }
 
 function appendRow(row, index) {
@@ -181,11 +194,14 @@ for (const target of targets) {
   row.id = `target-${target}`;
   const label = document.createElement('th');
   label.scope = 'row';
-  label.textContent = `${target}連以上`;
+  label.textContent = `${target}回（${target + 1}連以上）`;
   row.append(label);
   row.insertCell();
-  row.insertCell();
 }
+for (const button of byId('last-hit').children) button.addEventListener('click', () => {
+  session.values.lastHit = button.dataset.value;
+  render();
+});
 for (const id of editable) {
   const field = byId(id);
   field.addEventListener('input', () => {
@@ -211,7 +227,7 @@ byId('add').addEventListener('click', () => {
 byId('finish').addEventListener('click', async () => {
   const machine = select.selectedOptions[0].textContent;
   const date = new Date().toLocaleString('ja-JP');
-  const { spins, count } = session.values;
+  const { spins, hits, chains, lastHit } = session.values;
   const largest = spins === null ? session.maximum : Math.max(spins, session.maximum ?? 0);
   const read = id => byId(id).textContent;
   const record = [
@@ -220,7 +236,7 @@ byId('finish').addEventListener('click', async () => {
     `総投資 ${read('investment')} ／ 総回転 ${read('total-spins')}`,
     `平均回転率 ${read('average')} ／ ボーダー差 ${read('difference')}`,
     `期待値の目安 ${read('expected')}（換金率 ${exchanges.find(e => e.key === session.exchange).label}・ボーダー ${amount(session.values.border, '回/千円', 1)}）`,
-    `最大ハマり ${amount(largest, '回')} ／ 最終連チャン数 ${amount(count, '連')}`,
+    `最大ハマり ${amount(largest, '回')} ／ 連チャン ${hits === null ? '—' : `${chains ?? '—'}/${hits}回`}${lastHit ? `（直近 ${lastHit === 'chain' ? '連チャン' : '単発'}）` : ''}`,
   ].join('\n');
   copyStatus.hidden = false;
   summary.hidden = true;
