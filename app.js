@@ -72,7 +72,15 @@ function render() {
   byId('average').textContent = amount(totals.average, '回/千円', 2);
   byId('recent').textContent = amount(totals.recent, '回/千円', 2);
   byId('difference').textContent = amount(totals.difference, '回/千円', 2, true);
-  byId('expected').textContent = amount(totals.expected, '円/千円', 0, true);
+  const expected = byId('expected');
+  expected.textContent = amount(totals.expected, '円/千円', 0, true);
+  if (totals.expected !== null) {
+    // 等価交換なら 回転率÷ボーダー がそのまま機械割の目安になる。
+    const ratio = document.createElement('small');
+    ratio.className = 'ratio';
+    ratio.textContent = ` (${(100 + totals.expected / 10).toLocaleString('ja-JP', { maximumFractionDigits: 1 })}%)`;
+    expected.append(ratio);
+  }
   byId('stop').hidden = !totals.stop;
   byId('max-spins').textContent = amount(session.maximum, '回');
   byId('drought').textContent = probability(drought(denominator, spins), '人');

@@ -85,3 +85,4 @@ footer {
 .meter .settings .field:last-child { grid-column: 1 / -1; }
 .mode summary { border: 1px solid var(--line); border-radius: 6px; padding: 12px; background: #24262d; list-style-position: inside; }
 .mode[open] summary { border-color: var(--accent); color: var(--accent); margin-bottom: 10px; }
+.ratio { font-size: .72em; font-weight: 400; color: var(--muted); }
