@@ -8,8 +8,17 @@ const summary = byId('summary');
 const copyStatus = byId('copy-status');
 const editable = ['denominator', 'border', 'rate', 'spins', 'count'];
 const targets = [5, 10, 15];
+const exchanges = [
+  { key: '4.3', label: '4.3円', sub: '23個' },
+  { key: '4.0', label: '等価', sub: '25個' },
+  { key: '3.5', label: '3.5円', sub: '28個' },
+  { key: '3.3', label: '3.3円', sub: '30個' },
+  { key: '1.0', label: '1円', sub: '100個' },
+];
 const sessions = machines.map(machine => ({
-  values: { denominator: machine.denominator, border: machine.border, rate: machine.rate, spins: null, count: null },
+  machine,
+  exchange: '4.0',
+  values: { denominator: machine.denominator, border: machine.borders['4.0'] ?? null, rate: machine.rate, spins: null, count: null },
   rows: [{ yen: 1000, spins: null }],
   maximum: null,
 }));
@@ -75,7 +84,7 @@ function render() {
   const expected = byId('expected');
   expected.textContent = amount(totals.expected, '円/千円', 0, true);
   if (totals.expected !== null) {
-    // 等価交換なら 回転率÷ボーダー がそのまま機械割の目安になる。
+    // 回転率÷ボーダー を機械割の目安として表示する。
     const ratio = document.createElement('small');
     ratio.className = 'ratio';
     ratio.textContent = ` (${(100 + totals.expected / 10).toLocaleString('ja-JP', { maximumFractionDigits: 1 })}%)`;
@@ -128,8 +137,33 @@ function appendRow(row, index) {
   return spins;
 }
 
+const exchangeBox = byId('exchange');
+for (const { key, label, sub } of exchanges) {
+  const tab = document.createElement('button');
+  tab.type = 'button';
+  tab.dataset.key = key;
+  tab.innerHTML = `${label}<small>${sub}</small>`;
+  tab.addEventListener('click', () => {
+    session.exchange = key;
+    session.values.border = session.machine.borders[key] ?? null;
+    byId('border').value = session.values.border ?? '';
+    renderExchange();
+    render();
+  });
+  exchangeBox.append(tab);
+}
+
+function renderExchange() {
+  for (const tab of exchangeBox.children) {
+    const key = tab.dataset.key;
+    tab.setAttribute('aria-pressed', String(key === session.exchange));
+    tab.classList.toggle('missing', session.machine.borders[key] === undefined);
+  }
+}
+
 function loadMachine() {
   session = sessions[Number(select.value)];
+  renderExchange();
   for (const id of editable) byId(id).value = session.values[id] ?? '';
   rows.replaceChildren();
   session.rows.forEach(appendRow);
@@ -183,7 +217,7 @@ byId('finish').addEventListener('click', async () => {
     date,
     `総投資 ${read('investment')} ／ 総回転 ${read('total-spins')}`,
     `平均回転率 ${read('average')} ／ ボーダー差 ${read('difference')}`,
-    `期待値の目安 ${read('expected')}（等価交換前提）`,
+    `期待値の目安 ${read('expected')}（換金率 ${exchanges.find(e => e.key === session.exchange).label}・ボーダー ${amount(session.values.border, '回/千円', 1)}）`,
     `最大ハマり ${amount(largest, '回')} ／ 最終連チャン数 ${amount(count, '連')}`,
   ].join('\n');
   copyStatus.hidden = false;

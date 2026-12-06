@@ -22,14 +22,17 @@
           <label class="field">大当たり 1/X
             <input id="denominator" type="number" inputmode="decimal" min="1" step="any" placeholder="手入力">
           </label>
-          <label class="field">等価ボーダー
+          <label class="field">ボーダー
             <input id="border" type="number" inputmode="decimal" step="any" placeholder="手入力">
           </label>
           <label class="field">継続率 (%)
             <input id="rate" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="手入力">
           </label>
         </div>
-        <p class="note">大当たりは通常時（チャージ除く）。ボーダーは回/千円。機種値は上書きできます。</p>
+        <div class="field">換金率
+          <div id="exchange" class="tabs" role="group" aria-label="換金率"></div>
+        </div>
+        <p class="note">大当たりは通常時（チャージ除く）。ボーダーは回/千円で、換金率を選ぶと切り替わります。値が無い換金率は空欄なので手入力。機種名の △ はボーダー未確認（等価のみ）。</p>
       </section>
       <section aria-labelledby="turnover-title">
         <h2 id="turnover-title">回転率</h2>
@@ -41,7 +44,7 @@
           <div><dt>ボーダー差</dt><dd id="difference">—</dd></div>
           <div><dt>期待値の目安</dt><dd id="expected">—</dd></div>
         </dl>
-        <p class="note">期待値は等価交換前提（円/千円）。入力済みの行を集計します。金額は＋/−で500円ずつ変えられます（例 3000円で30回）。</p>
+        <p class="note">期待値は選んだ換金率のボーダー基準の目安（円/千円）。入力済みの行を集計します。金額は＋/−で500円ずつ変えられます（例 3000円で30回）。</p>
         <p id="stop" class="stop" role="status" hidden>やめどき目安 · 平均がボーダーより2回以上少ない</p>
         <details class="meter mode" open>
           <summary>金額ごとに入れる</summary>
