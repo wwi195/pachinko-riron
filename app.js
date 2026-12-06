@@ -29,10 +29,12 @@ function fieldNumber(field) {
 }
 
 const STEP = 500;
-// 金額は打ち込まず、＋/−で500円ずつ動かす（スマホで片手入力しやすく）。
+// 金額は＋/−で500円ずつ動かせる。数字を直接打ち込むこともできる。
 function stepper(input, onChange) {
-  input.readOnly = true;
-  input.tabIndex = -1;
+  input.inputMode = 'numeric';
+  input.min = '1';
+  input.step = 'any';
+  input.addEventListener('input', onChange);
   const box = document.createElement('div');
   box.className = 'stepper';
   const make = (label, delta, name) => {
@@ -42,7 +44,7 @@ function stepper(input, onChange) {
     button.setAttribute('aria-label', name);
     button.addEventListener('click', () => {
       const current = fieldNumber(input) ?? 0;
-      input.value = Math.max(STEP, current + delta);
+      input.value = Math.max(Math.min(current, STEP), current + delta);
       onChange();
     });
     return button;
