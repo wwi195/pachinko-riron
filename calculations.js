@@ -18,23 +18,40 @@ const calculations = (() => {
     return first === null || second === null ? null : first * second;
   }
 
-  // 過去 hits 回の大当たりのうち連チャンが chains 回。各当たりが継続率 rate% で連チャンになるとみなす（二項分布の目安）。
+  // 過去 hits 回の大当たりのうち連チャンが chains 回。
+  // 当たりの並びを2状態で数える：RUSH中の当たりは継続率 rate% で連チャン、外れればRUSH終了。
+  // 連チャンでない当たり（初当たり・チャージ・RUSH非突入）は突入率 entry% でRUSHに入る。
+  // 履歴の最初の当たりの前の状態は、長く打ったときの割合（定常分布）とする。
   // 平均以上なら「chains 回以上」、平均未満なら「chains 回以下」になる確率を返す。
-  function chainHistory(rate, hits, chains) {
-    if (!Number.isFinite(rate) || rate < 0 || rate > 100 || !Number.isSafeInteger(hits) || hits < 1) return null;
+  function chainHistory(rate, entry, hits, chains) {
+    const valid = value => Number.isFinite(value) && value >= 0 && value <= 100;
+    if (!valid(rate) || !valid(entry) || !Number.isSafeInteger(hits) || hits < 1) return null;
     const p = rate / 100;
-    const expected = hits * p;
+    const e = entry / 100;
+    const denominator = 1 - p + e * p;
+    const inRush = denominator > 0 ? e / denominator : 1;
+    const expected = hits * inRush * p;
     if (!Number.isSafeInteger(chains) || chains < 0 || chains > hits) return { expected, tail: null, atLeast: null };
-    const logChoose = (n, k) => { let total = 0; for (let i = 1; i <= k; i++) total += Math.log(n - k + i) - Math.log(i); return total; };
-    const pmf = k => {
-      if (p === 0) return k === 0 ? 1 : 0;
-      if (p === 1) return k === hits ? 1 : 0;
-      return Math.exp(logChoose(hits, k) + k * Math.log(p) + (hits - k) * Math.log1p(-p));
-    };
+    // rush[k], normal[k]: 次の当たりの前にRUSH中／通常で、ここまでの連チャンが k 回の確率。
+    let rush = new Float64Array(hits + 1);
+    let normal = new Float64Array(hits + 1);
+    rush[0] = inRush;
+    normal[0] = 1 - inRush;
+    for (let hit = 0; hit < hits; hit++) {
+      const nextRush = new Float64Array(hits + 1);
+      const nextNormal = new Float64Array(hits + 1);
+      for (let k = 0; k <= hit; k++) {
+        if (k + 1 <= hits) nextRush[k + 1] += rush[k] * p;
+        const fresh = rush[k] * (1 - p) + normal[k];
+        nextRush[k] += fresh * e;
+        nextNormal[k] += fresh * (1 - e);
+      }
+      rush = nextRush;
+      normal = nextNormal;
+    }
     const atLeast = chains >= expected;
     let tail = 0;
-    if (atLeast) for (let k = chains; k <= hits; k++) tail += pmf(k);
-    else for (let k = 0; k <= chains; k++) tail += pmf(k);
+    for (let k = 0; k <= hits; k++) if (atLeast ? k >= chains : k <= chains) tail += rush[k] + normal[k];
     return { expected, tail: Math.min(tail, 1), atLeast };
   }
 

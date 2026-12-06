@@ -101,3 +101,5 @@ footer {
 .help .note { margin-top: 2px; }
 .tabs.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tabs.three button { min-height: 44px; }
+.tabs.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tabs.two button { min-height: 44px; }

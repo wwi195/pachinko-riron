@@ -91,6 +91,17 @@
             <input id="chains" type="number" inputmode="numeric" min="0" step="1" placeholder="例 6">
           </label>
         </div>
+        <div class="paired">
+          <label class="field">RUSH突入率 (%)
+            <input id="entry" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="手入力">
+          </label>
+          <div class="field">チャージを当たりに
+            <div id="charge" class="tabs two" role="group" aria-label="チャージを当たりに数えるか">
+              <button type="button" data-value="charge">数える</button>
+              <button type="button" data-value="plain">数えない</button>
+            </div>
+          </div>
+        </div>
         <div class="field">直近の大当たり
           <div id="last-hit" class="tabs three" role="group" aria-label="直近の大当たり">
             <button type="button" data-value="">未入力</button>
@@ -99,7 +110,7 @@
           </div>
         </div>
         <dl class="result">
-          <dt>継続率どおりなら、連チャンは</dt><dd id="chain-expected">—</dd>
+          <dt>継続率・突入率どおりなら、連チャンは</dt><dd id="chain-expected">—</dd>
           <dt id="chain-label">この連チャン数になる確率</dt><dd id="chain-prob">—</dd>
         </dl>
         <p id="last-note" class="note" hidden></p>
@@ -108,7 +119,7 @@
           <thead><tr><th scope="col">続く回数</th><th scope="col">確率</th></tr></thead>
           <tbody id="probabilities"></tbody>
         </table>
-        <details class="help"><summary>ⓘ 説明</summary><p class="note">連チャン＝前の大当たりから続けて当たったもの。台データのカウンターは、3000発などを大当たり2回と数えることがあるので、履歴を見て数え直してください。「この連チャン数になる確率」は、継続率どおりに当たったとき、過去の大当たりのうち連チャンがこの数以上（平均より少なければ以下）になる確率の目安です。</p></details>
+        <details class="help"><summary>ⓘ 説明</summary><p class="note">連チャン＝前の大当たりから続けて当たったもの。台データのカウンターは、3000発などを大当たり2回と数えることがあるので、履歴を見て数え直してください。履歴には、RUSHに入らなかった初当たりやチャージも入るので、連チャンの数は「継続率×回数」より少なくなります。ここでは、RUSH中の当たりが継続率で連チャン、それ以外の当たりが突入率でRUSHに入るとして計算しています。突入率はチャージを数えるかで変わり、機種を選ぶと入ります（△機種は手入力）。「この連チャン数になる確率」は、過去の大当たりのうち連チャンがこの数以上（平均より少なければ以下）になる確率の目安です。</p></details>
       </section>
       <section aria-label="終了">
         <button id="finish" type="button">終了して記録をコピー</button>

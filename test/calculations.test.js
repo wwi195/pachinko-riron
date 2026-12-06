@@ -42,16 +42,19 @@ test('金額をまとめて入力（3000円で30回など）', () => {
   assert.equal(turnover([r(0, 10)], 17).average, null);
 });
 
-test('連チャン履歴（10回中、継続率75%）', () => {
+test('連チャン履歴（継続率75%・突入率）', () => {
   const { chainHistory } = require('../calculations.js');
-  const high = chainHistory(75, 10, 9);
-  close(high.expected, 7.5);
-  assert.equal(high.atLeast, true);
-  close(high.tail, 10 * 0.75 ** 9 * 0.25 + 0.75 ** 10);
-  const low = chainHistory(75, 10, 2);
-  assert.equal(low.atLeast, false);
-  close(low.tail, 0.25 ** 10 + 10 * 0.75 * 0.25 ** 9 + 45 * 0.75 ** 2 * 0.25 ** 8);
-  assert.equal(chainHistory(75, 10, null).tail, null);
-  assert.equal(chainHistory(75, 10, 11).tail, null);
-  assert.equal(chainHistory(null, 10, 5), null);
+  // 突入率100%なら、RUSH中の割合は1、連チャンの平均は 10×0.75。
+  close(chainHistory(75, 100, 10, 5).expected, 7.5);
+  // 突入率50%：RUSH中 = 0.5/(1−0.75+0.375) = 0.8、平均 10×0.8×0.75 = 6。
+  close(chainHistory(75, 50, 10, 5).expected, 6);
+  // 1回だけなら、連チャンの確率は RUSH中×継続率。
+  close(chainHistory(75, 50, 1, 1).tail, 0.6);
+  // 2回とも連チャン：0.8×0.75×0.75。
+  close(chainHistory(75, 50, 2, 2).tail, 0.45);
+  // 0回以上＝全体の確率は1（突入率0%なら平均0）。
+  close(chainHistory(60, 0, 8, 0).tail, 1);
+  assert.equal(chainHistory(75, 50, 10, null).tail, null);
+  assert.equal(chainHistory(75, 50, 10, 11).tail, null);
+  assert.equal(chainHistory(75, null, 10, 5), null);
 });

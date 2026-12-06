@@ -6,7 +6,7 @@ const select = byId('machine');
 const rows = byId('rows');
 const summary = byId('summary');
 const copyStatus = byId('copy-status');
-const editable = ['denominator', 'border', 'rate', 'spins', 'hits', 'chains'];
+const editable = ['denominator', 'border', 'rate', 'entry', 'spins', 'hits', 'chains'];
 // 連チャンが m 回続く＝(m+1)連。
 const targets = [3, 5, 10, 15];
 const exchanges = [
@@ -19,7 +19,7 @@ const exchanges = [
 const sessions = machines.map(machine => ({
   machine,
   exchange: '4.0',
-  values: { denominator: machine.denominator, border: machine.borders['4.0'] ?? null, rate: machine.rate, spins: null, hits: null, chains: null, lastHit: '' },
+  values: { denominator: machine.denominator, border: machine.borders['4.0'] ?? null, rate: machine.rate, entry: machine.entry?.charge ?? null, charge: 'charge', spins: null, hits: null, chains: null, lastHit: '' },
   rows: [{ yen: 1000, spins: null }],
   maximum: null,
 }));
@@ -77,7 +77,7 @@ function probability(value, unit) {
 }
 
 function render() {
-  const { denominator, border, rate, spins, hits, chains, lastHit } = session.values;
+  const { denominator, border, rate, entry, charge, spins, hits, chains, lastHit } = session.values;
   const totals = turnover(session.rows, border);
   byId('investment').textContent = amount(totals.investment, '円');
   byId('total-spins').textContent = amount(totals.totalSpins, '回');
@@ -96,10 +96,10 @@ function render() {
   byId('stop').hidden = !totals.stop;
   byId('max-spins').textContent = amount(session.maximum, '回');
   byId('drought').textContent = probability(drought(denominator, spins), '人');
-  const history = chainHistory(rate, hits, chains);
+  const history = chainHistory(rate, entry, hits, chains);
   byId('chain-expected').textContent = history
     ? `${hits}回中 平均 ${history.expected.toLocaleString('ja-JP', { maximumFractionDigits: 1 })} 回くらい`
-    : '—';
+    : hits !== null && entry === null ? '突入率を入れると出ます' : '—';
   byId('chain-label').textContent = history?.atLeast === null || !history
     ? 'この連チャン数になる確率'
     : `${hits}回中 連チャン${chains}回${history.atLeast ? '以上' : '以下'}になる確率`;
@@ -109,13 +109,14 @@ function render() {
   if (!lastNote.hidden) {
     const percent = rate.toLocaleString('ja-JP', { maximumFractionDigits: 1 });
     lastNote.textContent = lastHit === 'chain'
-      ? `直近は連チャン。次も連チャンする確率は継続率どおり ${percent}%（ここまでの連チャンには左右されません）。`
-      : `直近は単発。次の大当たりから連チャンする確率も継続率どおり ${percent}%（単発が続いても上がりません）。`;
+      ? `直近は連チャン。RUSH中なら、次も連チャンする確率は継続率どおり ${percent}%（ここまでの連チャンには左右されません）。`
+      : `直近は単発。次の当たりが連チャンになるには、まず突入率${entry === null ? '' : ` ${entry.toLocaleString('ja-JP', { maximumFractionDigits: 1 })}%`}でRUSHに入る必要があります（単発が続いても上がりません）。`;
   }
   for (const target of targets) {
     byId(`target-${target}`).cells[1].textContent = probability(streak(rate, target + 1), '回');
   }
   for (const button of byId('last-hit').children) button.setAttribute('aria-pressed', String(button.dataset.value === lastHit));
+  for (const button of byId('charge').children) button.setAttribute('aria-pressed', String(button.dataset.value === charge));
 }
 
 function appendRow(row, index) {
@@ -198,6 +199,15 @@ for (const target of targets) {
   row.append(label);
   row.insertCell();
 }
+for (const button of byId('charge').children) button.addEventListener('click', () => {
+  session.values.charge = button.dataset.value;
+  const preset = session.machine.entry?.[button.dataset.value];
+  if (preset !== undefined) {
+    session.values.entry = preset;
+    byId('entry').value = preset;
+  }
+  render();
+});
 for (const button of byId('last-hit').children) button.addEventListener('click', () => {
   session.values.lastHit = button.dataset.value;
   render();
