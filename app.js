@@ -21,6 +21,7 @@ const sessions = machines.map(machine => ({
   exchange: '4.0',
   values: { denominator: machine.denominator, border: machine.borders['4.0'] ?? null, rate: machine.rate, entry: machine.entry?.charge ?? null, charge: 'charge', spins: null, hits: null, chains: null, lastHit: '' },
   rows: [{ yen: 1000, spins: null }],
+  hits: [],
   maximum: null,
 }));
 let session = sessions[0];
@@ -95,6 +96,7 @@ function render() {
   }
   byId('stop').hidden = !totals.stop;
   byId('max-spins').textContent = amount(session.maximum, '回');
+  byId('my-hits-sum').textContent = hitSummary() ?? '—';
   byId('drought').textContent = probability(drought(denominator, spins), '人');
   const history = chainHistory(rate, entry, hits, chains);
   byId('chain-expected').textContent = history
@@ -153,6 +155,86 @@ function appendRow(row, index) {
   return spins;
 }
 
+const hitBox = byId('my-hits');
+const after = [['cash', '現金'], ['balls', '持ち玉']];
+function renderHits() {
+  hitBox.replaceChildren();
+  session.hits.forEach((hit, index) => {
+    const card = document.createElement('div');
+    card.className = 'hit';
+    const head = document.createElement('div');
+    head.className = 'hit-head';
+    const title = document.createElement('span');
+    title.textContent = `${index + 1}回目`;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'hit-remove';
+    remove.textContent = '削除';
+    remove.setAttribute('aria-label', `${index + 1}回目の大当たりを削除`);
+    remove.addEventListener('click', () => { session.hits.splice(index, 1); renderHits(); render(); });
+    head.append(title, remove);
+    const numberField = (label, key, placeholder) => {
+      const wrap = document.createElement('label');
+      wrap.className = 'field';
+      wrap.textContent = label;
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.inputMode = 'numeric';
+      input.min = '0';
+      input.step = '1';
+      input.placeholder = placeholder;
+      input.value = hit[key] ?? '';
+      input.addEventListener('input', () => { hit[key] = fieldNumber(input); render(); });
+      wrap.append(input);
+      return wrap;
+    };
+    const pair = document.createElement('div');
+    pair.className = 'paired';
+    pair.append(numberField('何回転で当たった', 'spins', '例 245'), numberField('獲得出玉 (発・任意)', 'balls', '例 1500'));
+    const choose = document.createElement('div');
+    choose.className = 'field';
+    choose.textContent = 'この後';
+    const tabs = document.createElement('div');
+    tabs.className = 'tabs two';
+    tabs.setAttribute('role', 'group');
+    tabs.setAttribute('aria-label', `${index + 1}回目の後の回し方`);
+    for (const [value, label] of after) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = `${label}で回した`;
+      button.setAttribute('aria-pressed', String(hit.after === value));
+      button.addEventListener('click', () => {
+        hit.after = hit.after === value ? null : value;
+        for (const other of tabs.children) other.setAttribute('aria-pressed', String(other === button && hit.after === value));
+        render();
+      });
+      tabs.append(button);
+    }
+    choose.append(tabs);
+    card.append(head, pair, choose);
+    hitBox.append(card);
+  });
+}
+
+function hitSummary() {
+  const hits = session.hits;
+  if (!hits.length) return null;
+  const spins = hits.map(h => h.spins).filter(v => v !== null);
+  const balls = hits.map(h => h.balls).filter(v => v !== null);
+  const parts = [`${hits.length}回`];
+  if (spins.length) parts.push(`平均 ${(spins.reduce((a, b) => a + b, 0) / spins.length).toLocaleString('ja-JP', { maximumFractionDigits: 0 })}回転で当たり`);
+  if (balls.length) parts.push(`出玉計 ${balls.reduce((a, b) => a + b, 0).toLocaleString('ja-JP')}発`);
+  return parts.join(' ／ ');
+}
+
+byId('hit-add').addEventListener('click', () => {
+  session.hits.push({ spins: null, balls: null, after: null });
+  renderHits();
+  render();
+  const inputs = hitBox.lastElementChild.querySelectorAll('input');
+  inputs[0].focus();
+});
+
 const exchangeBox = byId('exchange');
 for (const { key, label, sub } of exchanges) {
   const tab = document.createElement('button');
@@ -184,6 +266,7 @@ function loadMachine() {
   rows.replaceChildren();
   session.rows.forEach(appendRow);
   rows.scrollTop = rows.scrollHeight;
+  renderHits();
   summary.hidden = true;
   copyStatus.hidden = true;
   render();
@@ -240,13 +323,24 @@ byId('finish').addEventListener('click', async () => {
   const { spins, hits, chains, lastHit } = session.values;
   const largest = spins === null ? session.maximum : Math.max(spins, session.maximum ?? 0);
   const read = id => byId(id).textContent;
+  const store = byId('store').value.trim();
+  const unit = byId('unit').value.trim();
+  const place = [store, unit && `${unit}番台`].filter(Boolean).join(' ');
+  const myHits = session.hits.map((h, i) => {
+    const bits = [`${i + 1}回目 ${h.spins === null ? '—' : `${h.spins}回転`}`];
+    if (h.balls !== null) bits.push(`${h.balls.toLocaleString('ja-JP')}発`);
+    if (h.after) bits.push(`この後 ${h.after === 'balls' ? '持ち玉' : '現金'}`);
+    return '・' + bits.join(' ');
+  });
   const record = [
     `実戦記録｜${machine}`,
+    ...(place ? [place] : []),
     date,
     `総投資 ${read('investment')} ／ 総回転 ${read('total-spins')}`,
     `平均回転率 ${read('average')} ／ ボーダー差 ${read('difference')}`,
     `期待値の目安 ${read('expected')}（換金率 ${exchanges.find(e => e.key === session.exchange).label}・ボーダー ${amount(session.values.border, '回/千円', 1)}）`,
     `最大ハマり ${amount(largest, '回')} ／ 連チャン ${hits === null ? '—' : `${chains ?? '—'}/${hits}回`}${lastHit ? `（直近 ${lastHit === 'chain' ? '連チャン' : '単発'}）` : ''}`,
+    ...(myHits.length ? [`自分の大当たり ${hitSummary()}`, ...myHits] : []),
   ].join('\n');
   copyStatus.hidden = false;
   summary.hidden = true;

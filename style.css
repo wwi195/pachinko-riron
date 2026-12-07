@@ -103,3 +103,8 @@ footer {
 .tabs.three button { min-height: 44px; }
 .tabs.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tabs.two button { min-height: 44px; }
+.hits { display: grid; gap: 10px; margin-bottom: 10px; }
+.hit { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px 10px; display: grid; gap: 8px; background: #1d1f24; }
+.hit-head { display: flex; justify-content: space-between; align-items: center; font-weight: 650; }
+.hit-remove { width: auto; min-height: 34px; padding: 2px 12px; font-size: .8rem; font-weight: 600; background: transparent; color: var(--muted); }
+.hit .tabs.two button { font-size: .82rem; }

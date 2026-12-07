@@ -15,6 +15,14 @@
     <main>
       <header><h1>実戦の理論値</h1></header>
       <section aria-label="機種設定">
+        <div class="paired">
+          <label class="field">店名
+            <input id="store" type="text" autocomplete="off" placeholder="例 ○○ホール">
+          </label>
+          <label class="field">台番
+            <input id="unit" type="text" inputmode="numeric" autocomplete="off" placeholder="例 125">
+          </label>
+        </div>
         <label class="field">機種
           <select id="machine"></select>
         </label>
@@ -120,6 +128,13 @@
           <tbody id="probabilities"></tbody>
         </table>
         <details class="help"><summary>ⓘ 説明</summary><p class="note">連チャン＝前の大当たりから続けて当たったもの。台データのカウンターは、3000発などを大当たり2回と数えることがあるので、履歴を見て数え直してください。履歴には、RUSHに入らなかった初当たりやチャージも入るので、連チャンの数は「継続率×回数」より少なくなります。ここでは、RUSH中の当たりが継続率で連チャン、それ以外の当たりが突入率でRUSHに入るとして計算しています。突入率はチャージを数えるかで変わり、機種を選ぶと入ります（△機種は手入力）。「この連チャン数になる確率」は、過去の大当たりのうち連チャンがこの数以上（平均より少なければ以下）になる確率の目安です。</p></details>
+      </section>
+      <section aria-labelledby="myhits-title">
+        <h2 id="myhits-title">自分の大当たり</h2>
+        <div id="my-hits" class="hits"></div>
+        <button id="hit-add" type="button" class="add">＋ 大当たりを記録</button>
+        <dl class="result"><dt>自分の当たり</dt><dd id="my-hits-sum">—</dd></dl>
+        <details class="help"><summary>ⓘ 説明</summary><p class="note">何回転で当たったか（台の表示の回転数）を入れます。獲得出玉は任意。「この後」は、当たりの後の回転を持ち玉で回したか、現金で回したかを選びます（持ち玉の間は、上の回転率の金額には入れないでください）。</p></details>
       </section>
       <section aria-label="終了">
         <button id="finish" type="button">終了して記録をコピー</button>
