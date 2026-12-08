@@ -433,3 +433,12 @@ reset.addEventListener('click', () => {
 
 loadMachine();
 renderMeter();
+
+// 連チャン・ハマりの開閉を覚えておく（使う人だけ開いたままにできる）
+document.querySelectorAll('details.fold').forEach((d) => {
+  const key = 'riron-' + d.id;
+  try { if (localStorage.getItem(key) === 'open') d.open = true; } catch (e) {}
+  d.addEventListener('toggle', () => {
+    try { localStorage.setItem(key, d.open ? 'open' : 'closed'); } catch (e) {}
+  });
+});

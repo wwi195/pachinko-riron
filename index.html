@@ -79,7 +79,7 @@
         <button id="reset" type="button" class="reset">金額と回転数をリセット</button>
       </section>
       <section aria-labelledby="drought-title">
-        <h2 id="drought-title">ハマり</h2>
+        <details class="fold" id="fold-drought"><summary><h2 id="drought-title">ハマり</h2><span class="fold-hint">タップで開く</span></summary>
         <div class="paired">
           <label class="field">今のハマり (回)
             <input id="spins" type="number" inputmode="numeric" min="0" step="1" placeholder="回転数">
@@ -87,9 +87,10 @@
           <div class="reading"><span>最大ハマり</span><strong id="max-spins">—</strong></div>
         </div>
         <dl class="result"><dt>ここまで当たらない確率</dt><dd id="drought">—</dd></dl>
+      </details>
       </section>
       <section aria-labelledby="streak-title">
-        <h2 id="streak-title">連チャン</h2>
+        <details class="fold" id="fold-streak"><summary><h2 id="streak-title">連チャン</h2><span class="fold-hint">タップで開く</span></summary>
         <p class="note">台の大当たり履歴から数えて入れます（どれも任意）。</p>
         <div class="paired">
           <label class="field">過去の大当たり (回)
@@ -128,6 +129,7 @@
           <tbody id="probabilities"></tbody>
         </table>
         <details class="help"><summary>ⓘ 説明</summary><p class="note">連チャン＝前の大当たりから続けて当たったもの。台データのカウンターは、3000発などを大当たり2回と数えることがあるので、履歴を見て数え直してください。履歴には、RUSHに入らなかった初当たりやチャージも入るので、連チャンの数は「継続率×回数」より少なくなります。ここでは、RUSH中の当たりが継続率で連チャン、それ以外の当たりが突入率でRUSHに入るとして計算しています。突入率はチャージを数えるかで変わり、機種を選ぶと入ります（△機種は手入力）。「この連チャン数になる確率」は、過去の大当たりのうち連チャンがこの数以上（平均より少なければ以下）になる確率の目安です。</p></details>
+      </details>
       </section>
       <section aria-labelledby="myhits-title">
         <h2 id="myhits-title">自分の大当たり</h2>

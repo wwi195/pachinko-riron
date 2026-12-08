@@ -108,3 +108,12 @@ footer {
 .hit-head { display: flex; justify-content: space-between; align-items: center; font-weight: 650; }
 .hit-remove { width: auto; min-height: 34px; padding: 2px 12px; font-size: .8rem; font-weight: 600; background: transparent; color: var(--muted); }
 .hit .tabs.two button { font-size: .82rem; }
+
+.fold > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 10px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary h2 { margin: 0; }
+.fold > summary h2::before { content: "▸ "; color: var(--muted); }
+.fold[open] > summary h2::before { content: "▾ "; }
+.fold > summary .fold-hint { color: var(--muted); font-size: .75rem; }
+.fold[open] > summary .fold-hint { display: none; }
+.fold[open] > summary { margin-bottom: 10px; }
