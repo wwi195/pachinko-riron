@@ -47,12 +47,14 @@
         <dl class="metrics">
           <div class="primary"><dt>平均回転率</dt><dd id="average">—</dd></div>
           <div><dt>直近3行の平均</dt><dd id="recent">—</dd></div>
-          <div><dt>総投資</dt><dd id="investment">0 円</dd></div>
+          <div><dt>総投資（現金）</dt><dd id="investment">0 円</dd></div>
           <div><dt>総回転</dt><dd id="total-spins">0 回</dd></div>
           <div><dt>ボーダー差</dt><dd id="difference">—</dd></div>
           <div><dt>期待値の目安</dt><dd id="expected">—</dd></div>
+          <div id="balls-used-box" hidden><dt>持ち玉で使った玉</dt><dd id="balls-used">0 玉</dd></div>
         </dl>
-        <details class="help"><summary>ⓘ 説明</summary><p class="note">期待値は選んだ換金率のボーダー基準の目安（円/千円）。入力済みの行を集計します。金額は＋/−で500円ずつ、または数字を直接入力（例 3000円で30回）。</p></details>
+        <p id="play-mode" class="note play-mode" role="status"></p>
+        <details class="help"><summary>ⓘ 説明</summary><p class="note">期待値は選んだ換金率のボーダー基準の目安（円/千円）。入力済みの行を集計します。金額は＋/−で500円ずつ、または数字を直接入力（例 3000円で30回）。大当たり記録で「この後 持ち玉で回した」を選ぶと、次の行から玉で入れる形（＋/−で125玉ずつ、1円パチは500玉ずつ）になります。持ち玉の分は総投資（現金）に入れず、回転率は貸玉の値段（1玉4円、1円パチは1円）で千円あたりに直して数えます。</p></details>
         <p id="stop" class="stop" role="status" hidden>やめどき目安 · 平均がボーダーより2回以上少ない</p>
         <details class="meter mode" open>
           <summary>金額ごとに入れる</summary>
@@ -68,7 +70,7 @@
             <label class="field">今の回転数
               <input id="meter-now" type="number" inputmode="numeric" min="0" step="1" placeholder="例 180">
             </label>
-            <label class="field">この間に使った金額 (円)
+            <label class="field"><span id="meter-unit">この間に使った金額 (円)</span>
               <input id="meter-yen" type="number" min="500" step="500" value="1000">
             </label>
           </div>

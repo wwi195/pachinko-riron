@@ -117,3 +117,8 @@ footer {
 .fold > summary .fold-hint { color: var(--muted); font-size: .75rem; }
 .fold[open] > summary .fold-hint { display: none; }
 .fold[open] > summary { margin-bottom: 10px; }
+
+.entry.balls input { border-color: #6aa9d8; }
+.entry.balls > span:nth-of-type(2) { color: #6aa9d8; }
+.play-mode { color: #6aa9d8; font-weight: 600; margin: 6px 0 0; }
+.play-mode:empty { display: none; }

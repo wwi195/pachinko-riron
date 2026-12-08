@@ -20,7 +20,7 @@ const sessions = machines.map(machine => ({
   machine,
   exchange: '4.0',
   values: { denominator: machine.denominator, border: machine.borders['4.0'] ?? null, rate: machine.rate, entry: machine.entry?.charge ?? null, charge: 'charge', spins: null, hits: null, chains: null, lastHit: '' },
-  rows: [{ yen: 1000, spins: null }],
+  rows: [{ kind: 'cash', yen: 1000, spins: null }],
   hits: [],
   maximum: null,
 }));
@@ -31,8 +31,25 @@ function fieldNumber(field) {
 }
 
 const STEP = 500;
-// 金額は＋/−で500円ずつ動かせる。数字を直接打ち込むこともできる。
-function stepper(input, onChange) {
+// 持ち玉で回すときの玉の値段（貸玉）。4円パチは1玉4円、1円パチは1玉1円。
+const rental = () => (session.exchange === '1.0' ? 1 : 4);
+// 今の回し方：最後に「この後」を選んだ大当たりで決まる。なければ現金。
+function playMode() {
+  for (let i = session.hits.length - 1; i >= 0; i--) if (session.hits[i].after) return session.hits[i].after;
+  return 'cash';
+}
+// 500円ぶん（4円なら125玉）ずつ動かす。
+const stepFor = kind => (kind === 'balls' ? STEP / rental() : STEP);
+const unitFor = kind => (kind === 'balls' ? '玉' : '円');
+const newRow = () => (playMode() === 'balls' ? { kind: 'balls', balls: 1000 / rental(), spins: null } : { kind: 'cash', yen: 1000, spins: null });
+// 回転率の計算用：持ち玉の行は貸玉の金額に直す（現金は減らないので総投資には入れない）。
+function rateRows() {
+  return session.rows.map(r => (r.kind === 'balls' ? { yen: r.balls === null ? null : r.balls * rental(), spins: r.spins } : r));
+}
+function usedBalls() {
+  return session.rows.filter(r => r.kind === 'balls' && Number.isFinite(r.balls) && r.balls > 0 && Number.isSafeInteger(r.spins)).reduce((t, r) => t + r.balls, 0);
+}
+function stepper(input, onChange, step = () => STEP) {
   input.inputMode = 'numeric';
   input.min = '1';
   input.step = 'any';
@@ -46,13 +63,14 @@ function stepper(input, onChange) {
     button.setAttribute('aria-label', name);
     button.addEventListener('click', () => {
       const current = fieldNumber(input) ?? 0;
-      input.value = Math.max(Math.min(current, STEP), current + delta);
+      const size = step();
+      input.value = Math.max(Math.min(current, size), current + delta * size);
       onChange();
     });
     return button;
   };
   input.replaceWith(box);
-  box.append(make('−', -STEP, '500円減らす'), input, make('＋', STEP, '500円増やす'));
+  box.append(make('−', -1, '1段減らす'), input, make('＋', 1, '1段増やす'));
   return box;
 }
 
@@ -79,8 +97,15 @@ function probability(value, unit) {
 
 function render() {
   const { denominator, border, rate, entry, charge, spins, hits, chains, lastHit } = session.values;
-  const totals = turnover(session.rows, border);
-  byId('investment').textContent = amount(totals.investment, '円');
+  const totals = turnover(rateRows(), border);
+  const cash = turnover(session.rows.filter(r => r.kind !== 'balls'), border);
+  byId('investment').textContent = amount(cash.investment, '円');
+  const balls = usedBalls();
+  byId('balls-used-box').hidden = balls === 0;
+  byId('balls-used').textContent = amount(balls, '玉');
+  byId('add').textContent = playMode() === 'balls' ? `＋ 次の${(1000 / rental()).toLocaleString('ja-JP')}玉（持ち玉）` : '＋ 次の千円';
+  byId('play-mode').textContent = playMode() === 'balls' ? '今は持ち玉で回し中（現金は減りません）' : '';
+  byId('meter-unit').textContent = playMode() === 'balls' ? 'この間に使った持ち玉 (玉)' : 'この間に使った金額 (円)';
   byId('total-spins').textContent = amount(totals.totalSpins, '回');
   byId('average').textContent = amount(totals.average, '回/千円', 2);
   byId('recent').textContent = amount(totals.recent, '回/千円', 2);
@@ -126,13 +151,14 @@ function appendRow(row, index) {
   entry.className = 'entry';
   const number = document.createElement('span');
   number.textContent = `${index + 1}行目`;
+  const kind = row.kind === 'balls' ? 'balls' : 'cash';
+  const key = kind === 'balls' ? 'balls' : 'yen';
+  if (kind === 'balls') entry.classList.add('balls');
   const yen = document.createElement('input');
   yen.type = 'number';
   yen.inputMode = 'numeric';
-  yen.min = '500';
-  yen.step = '500';
-  yen.setAttribute('aria-label', `${index + 1}行目の金額（円）`);
-  yen.value = row.yen ?? '';
+  yen.setAttribute('aria-label', `${index + 1}行目の${kind === 'balls' ? '持ち玉（玉）' : '金額（円）'}`);
+  yen.value = row[key] ?? '';
   const spins = document.createElement('input');
   spins.type = 'number';
   spins.inputMode = 'numeric';
@@ -144,10 +170,10 @@ function appendRow(row, index) {
   spins.value = row.spins ?? '';
   const yenBox = document.createElement('div');
   yenBox.append(yen);
-  stepper(yen, () => { session.rows[index].yen = fieldNumber(yen); render(); });
+  stepper(yen, () => { session.rows[index][key] = fieldNumber(yen); render(); }, () => stepFor(kind));
   spins.addEventListener('input', () => { session.rows[index].spins = fieldNumber(spins); render(); });
   const yenUnit = document.createElement('span');
-  yenUnit.textContent = '円で';
+  yenUnit.textContent = `${unitFor(kind)}で`;
   const spinUnit = document.createElement('span');
   spinUnit.textContent = '回';
   entry.append(number, yenBox.firstChild, yenUnit, spins, spinUnit);
@@ -171,7 +197,7 @@ function renderHits() {
     remove.className = 'hit-remove';
     remove.textContent = '削除';
     remove.setAttribute('aria-label', `${index + 1}回目の大当たりを削除`);
-    remove.addEventListener('click', () => { session.hits.splice(index, 1); renderHits(); render(); });
+    remove.addEventListener('click', () => { session.hits.splice(index, 1); renderHits(); render(); renderMeter(); });
     head.append(title, remove);
     const numberField = (label, key, placeholder) => {
       const wrap = document.createElement('label');
@@ -207,6 +233,7 @@ function renderHits() {
         hit.after = hit.after === value ? null : value;
         for (const other of tabs.children) other.setAttribute('aria-pressed', String(other === button && hit.after === value));
         render();
+        renderMeter();
       });
       tabs.append(button);
     }
@@ -310,7 +337,7 @@ byId('spins').addEventListener('change', () => {
 });
 select.addEventListener('change', loadMachine);
 byId('add').addEventListener('click', () => {
-  const row = { yen: 1000, spins: null };
+  const row = newRow();
   const index = session.rows.push(row) - 1;
   const field = appendRow(row, index);
   field.focus({ preventScroll: true });
@@ -336,7 +363,7 @@ byId('finish').addEventListener('click', async () => {
     `実戦記録｜${machine}`,
     ...(place ? [place] : []),
     date,
-    `総投資 ${read('investment')} ／ 総回転 ${read('total-spins')}`,
+    `総投資 ${read('investment')}${usedBalls() ? `＋持ち玉 ${read('balls-used')}` : ''} ／ 総回転 ${read('total-spins')}`,
     `平均回転率 ${read('average')} ／ ボーダー差 ${read('difference')}`,
     `期待値の目安 ${read('expected')}（換金率 ${exchanges.find(e => e.key === session.exchange).label}・ボーダー ${amount(session.values.border, '回/千円', 1)}）`,
     `最大ハマり ${amount(largest, '回')} ／ 連チャン ${hits === null ? '—' : `${chains ?? '—'}/${hits}回`}${lastHit ? `（直近 ${lastHit === 'chain' ? '連チャン' : '単発'}）` : ''}`,
@@ -369,7 +396,9 @@ function renderMeter() {
   const preview = byId('meter-preview');
   if (ok) {
     const spins = now - start;
-    preview.textContent = `${spins}回 ÷ ${yen.toLocaleString('ja-JP')}円 → 千円あたり ${(spins / (yen / 1000)).toLocaleString('ja-JP', { maximumFractionDigits: 2 })} 回`;
+    const kind = playMode();
+    const asYen = kind === 'balls' ? yen * rental() : yen;
+    preview.textContent = `${spins}回 ÷ ${yen.toLocaleString('ja-JP')}${unitFor(kind)} → 千円あたり ${(spins / (asYen / 1000)).toLocaleString('ja-JP', { maximumFractionDigits: 2 })} 回`;
   } else if (start !== null && now !== null && now < start) {
     preview.textContent = '今の回転数がスタートより小さいです（大当たりで0に戻った？）';
   } else {
@@ -379,19 +408,19 @@ function renderMeter() {
 }
 
 for (const id of ['meter-start', 'meter-now']) byId(id).addEventListener('input', renderMeter);
-stepper(byId('meter-yen'), renderMeter);
+stepper(byId('meter-yen'), renderMeter, () => stepFor(playMode()));
 byId('meter-add').addEventListener('click', () => {
   const { start, now, yen, ok } = meterValues();
   if (!ok) return;
   const blank = session.rows.length === 1 && session.rows[0].spins === null;
-  const row = { yen, spins: now - start };
+  const row = playMode() === 'balls' ? { kind: 'balls', balls: yen, spins: now - start } : { kind: 'cash', yen, spins: now - start };
   if (blank) session.rows[0] = row; else session.rows.push(row);
   rows.replaceChildren();
   session.rows.forEach(appendRow);
   rows.scrollTop = rows.scrollHeight;
   byId('meter-start').value = now;
   byId('meter-now').value = '';
-  byId('meter-yen').value = 1000;
+  byId('meter-yen').value = playMode() === 'balls' ? 1000 / rental() : 1000;
   renderMeter();
   render();
 });
@@ -418,7 +447,7 @@ reset.addEventListener('click', () => {
   }
   clearTimeout(resetTimer);
   resetTimer = null;
-  session.rows = [{ yen: 1000, spins: null }];
+  session.rows = [newRow()];
   rows.replaceChildren();
   session.rows.forEach(appendRow);
   byId('meter-start').value = '';
